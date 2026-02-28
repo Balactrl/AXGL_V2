@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Comparison Tool - Client Side</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        header {
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .instructions h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .upload-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+        }
+
+        .upload-box:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+            transform: translateY(-2px);
+        }
+
+        .upload-box h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .upload-box input[type="file"] {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .file-label:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-name {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .button-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .compare-btn {
+            padding: 18px 50px;
+            font-size: 1.2em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .compare-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .compare-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .progress-section {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 15px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .timing-display {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .timing-section h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .timing-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        .timing-table td {
+            padding: 5px 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .timing-table td:first-child {
+            font-weight: 500;
+            color: #555;
+            width: 40%;
+        }
+
+        .timing-table td:last-child {
+            color: #333;
+            font-family: monospace;
+        }
+
+        .status {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #e8f5e9;
+            color: #388e3c;
+            border-left: 4px solid #388e3c;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #d32f2f;
+            border-left: 4px solid #d32f2f;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-left: 4px solid #1976d2;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .checkmark {
+            font-size: 80px;
+            margin: 0 auto 20px;
+            display: none;
+            animation: scaleIn 0.3s ease;
+        }
+
+        .loading-text {
+            font-size: 1.3em;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .loading-subtext {
+            font-size: 1em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .running-timer {
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 15px;
+            padding: 8px 16px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes scaleIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .upload-section {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2em;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+    <!-- Load SheetJS library -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Excel Comparison Tool</h1>
+            <p class="subtitle">Compare AX and GLIDER Excel files with ease - Runs locally in your browser</p>
+        </header>
+        
+        <div class="instructions">
+            <h4>⚡ How to use:</h4>
+            <ol>
+                <li>Select your AX Excel file</li>
+                <li>Select your GLIDER Excel file</li>
+                <li>Click "Compare Files"</li>
+                <li>Download the results (processed locally in your browser)</li>
+            </ol>
+        </div>
+        
+        <div class="upload-section">
+            <div class="upload-box">
+                <h2>📁 AX Excel File</h2>
+                <label for="axFile" class="file-label">
+                    <span>📁</span>
+                    Choose AX File
+                </label>
+                <input type="file" id="axFile" accept=".xlsx,.xls" onchange="enableCompareButton()">
+                <div class="file-name" id="axFileName">No file chosen</div>
+            </div>
+            
+            <div class="upload-box">
+                <h2>📁 GLIDER Excel File</h2>
+                <label for="gliderFile" class="file-label">
+                    <span>📁</span>
+                    Choose GLIDER File
+                </label>
+                <input type="file" id="gliderFile" accept=".xlsx,.xls" onchange="enableCompareButton()">
+                <div class="file-name" id="gliderFileName">No file chosen</div>
+            </div>
+        </div>
+        
+        <div class="button-section">
+            <button class="compare-btn" id="compareBtn" onclick="compareFiles()" disabled>
+                <span id="btnText">Compare Files (Select both files first)</span>
+            </button>
+        </div>
+        
+        <!-- Progress Section -->
+        <div class="progress-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Ready to start comparison</div>
+        </div>
+        
+        <div id="status" class="status"></div>
+        
+        <div class="timing-display">
+            <div class="timing-section">
+                <h4>⏱️ Processing Timings</h4>
+                <table class="timing-table">
+                    <tr>
+                        <td>Process Start:</td>
+                        <td id="startTime">--:--:--</td>
+                    </tr>
+                    <tr>
+                        <td>AX Upload Start:</td>
+                        <td id="axUploadStart">--:--:--</td>
+                    </tr>
+                    <tr>
+                        <td>AX Upload End:</td>
+                        <td id="axUploadEnd">--:--:--</td>
+                    </tr>
+                    <tr>
+                        <td>AX Upload Duration:</td>
+                        <td id="axUploadDuration">--</td>
+                    </tr>
+                    <tr>
+                        <td>GLIDER Upload Start:</td>
+                        <td id="gliderUploadStart">--:--:--</td>
+                    </tr>
+                    <tr>
+                        <td>GLIDER Upload End:</td>
+                        <td id="gliderUploadEnd">--:--:--</td>
+                    </tr>
+                    <tr>
+                        <td>GLIDER Upload Duration:</td>
+                        <td id="gliderUploadDuration">--</td>
+                    </tr>
+                    <tr>
+                        <td>Comparison Start:</td>
+                        <td id="comparisonStart">--:--:--</td>
+                    </tr>
+                    <tr>
+                        <td>Comparison End:</td>
+                        <td id="comparisonEnd">--:--:--</td>
+                    </tr>
+                    <tr>
+                        <td>Comparison Duration:</td>
+                        <td id="comparisonDuration">--</td>
+                    </tr>
+                    <tr>
+                        <td>Total Duration:</td>
+                        <td id="totalDuration">--</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner" id="loadingSpinner"></div>
+            <div class="checkmark" id="loadingCheckmark">✅</div>
+            <div class="loading-text" id="loadingText">Processing...</div>
+            <div class="loading-subtext" id="loadingSubtext">Please wait</div>
+            <div class="running-timer" id="runningTimer"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Process timing tracking
+        let processTimings = {
+            startTime: null,
+            axUploadStart: null,
+            axUploadEnd: null,
+            gliderUploadStart: null,
+            gliderUploadEnd: null,
+            comparisonStart: null,
+            comparisonEnd: null
+        };
+
+        function formatTime(date) {
+            if (!date) return '--:--:--';
+            return date.toLocaleTimeString('en-US', { hour12: false });
+        }
+
+        function formatDuration(start, end) {
+            if (!start || !end) return '--';
+            const diff = end - start;
+            const seconds = Math.floor(diff / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            if (hours > 0) return `${hours}h ${minutes % 60}m ${seconds % 60}s`;
+            if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
+            return `${seconds}s`;
+        }
+
+        function updateTimingDisplay() {
+            document.getElementById('startTime').textContent = formatTime(processTimings.startTime);
+            document.getElementById('axUploadStart').textContent = formatTime(processTimings.axUploadStart);
+            document.getElementById('axUploadEnd').textContent = formatTime(processTimings.axUploadEnd);
+            document.getElementById('axUploadDuration').textContent = formatDuration(processTimings.axUploadStart, processTimings.axUploadEnd);
+            document.getElementById('gliderUploadStart').textContent = formatTime(processTimings.gliderUploadStart);
+            document.getElementById('gliderUploadEnd').textContent = formatTime(processTimings.gliderUploadEnd);
+            document.getElementById('gliderUploadDuration').textContent = formatDuration(processTimings.gliderUploadStart, processTimings.gliderUploadEnd);
+            document.getElementById('comparisonStart').textContent = formatTime(processTimings.comparisonStart);
+            document.getElementById('comparisonEnd').textContent = formatTime(processTimings.comparisonEnd);
+            document.getElementById('comparisonDuration').textContent = formatDuration(processTimings.comparisonStart, processTimings.comparisonEnd);
+            document.getElementById('totalDuration').textContent = formatDuration(processTimings.startTime, processTimings.comparisonEnd);
+        }
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.style.display = 'block';
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function updateProgress(percent, text) {
+            const progressBar = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            if (progressBar) {
+                progressBar.style.width = `${percent}%`;
+            }
+            
+            if (progressText) {
+                progressText.textContent = text;
+            }
+        }
+
+        function showLoading(text, subtext) {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingSubtext').textContent = subtext;
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            
+            // Show spinner, hide checkmark
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('loadingCheckmark').style.display = 'none';
+            document.getElementById('runningTimer').style.display = 'inline-block';
+            
+            // Start running timer
+            const startTime = Date.now();
+            document.getElementById('runningTimer').textContent = `⏱️ 0s`;
+            
+            // Update timer every second
+            const timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                const timeStr = minutes > 0 ? `⏱️ ${minutes}m ${seconds}s` : `⏱️ ${seconds}s`;
+                document.getElementById('runningTimer').textContent = timeStr;
+            }, 1000);
+            
+            // Clear interval when loading ends
+            window.currentTimerInterval = timerInterval;
+        }
+
+        function showComplete(text, subtext) {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingSubtext').textContent = subtext;
+            
+            // Show checkmark, hide spinner
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('loadingCheckmark').style.display = 'block';
+            document.getElementById('runningTimer').style.display = 'none';
+            
+            // Clear timer
+            if (window.currentTimerInterval) {
+                clearInterval(window.currentTimerInterval);
+            }
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            
+            // Clear timer
+            if (window.currentTimerInterval) {
+                clearInterval(window.currentTimerInterval);
+            }
+        }
+
+        function setButtonLoading(loading) {
+            const btn = document.getElementById('compareBtn');
+            const btnText = document.getElementById('btnText');
+            
+            if (loading) {
+                btn.disabled = true;
+                btnText.textContent = 'Processing...';
+            } else {
+                btn.disabled = false;
+                btnText.textContent = 'Compare Files';
+            }
+        }
+
+        // Update file names when selected
+        function updateFileNames() {
+            const axFile = document.getElementById('axFile');
+            const gliderFile = document.getElementById('gliderFile');
+            
+            if (axFile.files.length > 0) {
+                document.getElementById('axFileName').textContent = axFile.files[0].name;
+            } else {
+                document.getElementById('axFileName').textContent = 'No file chosen';
+            }
+            
+            if (gliderFile.files.length > 0) {
+                document.getElementById('gliderFileName').textContent = gliderFile.files[0].name;
+            } else {
+                document.getElementById('gliderFileName').textContent = 'No file chosen';
+            }
+        }
+        
+        // Enable compare button when both files are selected
+        function enableCompareButton() {
+            updateFileNames();
+            const axFile = document.getElementById('axFile').files[0];
+            const gliderFile = document.getElementById('gliderFile').files[0];
+            const compareBtn = document.getElementById('compareBtn');
+            const btnText = document.getElementById('btnText');
+            
+            if (axFile && gliderFile) {
+                compareBtn.disabled = false;
+                btnText.textContent = 'Compare Files';
+            } else {
+                compareBtn.disabled = true;
+                btnText.textContent = 'Compare Files (Select both files first)';
+            }
+        }
+
+        // Client-side Excel comparison function - EXACT REPLICATION OF PYTHON VERSION
+        async function compareFilesClientSide(axFile, gliderFile) {
+            console.log("Starting comparison...");
+            
+            // Read AX file
+            processTimings.axUploadStart = new Date();
+            const axArrayBuffer = await readFileAsArrayBuffer(axFile);
+            const axWorkbook = XLSX.read(axArrayBuffer, { type: 'array' });
+            processTimings.axUploadEnd = new Date();
+            
+            // Read GLIDER file
+            processTimings.gliderUploadStart = new Date();
+            const gliderArrayBuffer = await readFileAsArrayBuffer(gliderFile);
+            const gliderWorkbook = XLSX.read(gliderArrayBuffer, { type: 'array' });
+            processTimings.gliderUploadEnd = new Date();
+            
+            // Define sheet mappings - EXACTLY LIKE PYTHON VERSION
+            const SHEET_MAPPING = [
+                {'ax': 'AX GRN & RET', 'glider': 'GLIDER GRN & RET'},
+                {'ax': 'AX SALE & RET', 'glider': 'GLIDER SALE & RET'}
+            ];
+            
+            // Column mappings - EXACTLY LIKE PYTHON VERSION
+            const AX_COLUMNS = {'key': 're', 'tax': 'SUMTAX', 'amount': 'INVOICEAMOUNT'};
+            const GLIDER_COLUMNS = {'key': 're', 'tax': 'TOTALTAX', 'amount': 'TOTALAMOUNT'};
+            
+            const allResults = {};
+            
+            // Process each sheet mapping - EXACT PROCESS FROM PYTHON
+            for (const mapping of SHEET_MAPPING) {
+                console.log(`Processing: ${mapping.ax} vs ${mapping.glider}`);
+                
+                // Find actual sheet names (case-insensitive) - LIKE PYTHON VERSION
+                const axSheetName = findSheetName(axWorkbook.SheetNames, mapping.ax);
+                const gliderSheetName = findSheetName(gliderWorkbook.SheetNames, mapping.glider);
+                
+                if (!axSheetName || !gliderSheetName) {
+                    console.warn(`Missing sheet: AX=${axSheetName}, GLIDER=${gliderSheetName}`);
+                    continue;
+                }
+                
+                console.log(`Found sheets: AX=${axSheetName}, GLIDER=${gliderSheetName}`);
+                
+                // Read data from sheets
+                const axData = XLSX.utils.sheet_to_json(axWorkbook.Sheets[axSheetName]);
+                const gliderData = XLSX.utils.sheet_to_json(gliderWorkbook.Sheets[gliderSheetName]);
+                
+                console.log(`AX rows: ${axData.length}, GLIDER rows: ${gliderData.length}`);
+                
+                // Process the comparison - EXACT LOGIC FROM PYTHON
+                const { axOutput, gliderOutput } = processSheetComparison(axData, gliderData, AX_COLUMNS, GLIDER_COLUMNS);
+                
+                console.log(`AX output rows: ${axOutput.length}, GLIDER output rows: ${gliderOutput.length}`);
+                
+                // Add results to collection - PRESERVE ALL ORIGINAL COLUMNS + COMPARISON COLUMNS
+                allResults[mapping.ax] = XLSX.utils.json_to_sheet(axOutput);
+                allResults[mapping.glider] = XLSX.utils.json_to_sheet(gliderOutput);
+            }
+            
+            // Create output workbook
+            const outputWorkbook = XLSX.utils.book_new();
+            for (const [sheetName, worksheet] of Object.entries(allResults)) {
+                // Clean sheet name (Excel has 31 char limit and special char restrictions) - LIKE PYTHON
+                const cleanName = sheetName.substring(0, 31).replace(/[<>:"/\\|?*]/g, '-');
+                XLSX.utils.book_append_sheet(outputWorkbook, worksheet, cleanName);
+                console.log(`Added sheet: ${cleanName} with ${XLSX.utils.sheet_to_json(worksheet).length} rows`);
+            }
+            
+            // Generate output file
+            const outputArrayBuffer = XLSX.write(outputWorkbook, { bookType: 'xlsx', type: 'array' });
+            
+            return outputArrayBuffer;
+        }
+
+        function findSheetName(sheetNames, wantedName) {
+            const wantedUpper = wantedName.toUpperCase().trim();
+            for (const name of sheetNames) {
+                if (name.toUpperCase().trim() === wantedUpper) {
+                    return name;
+                }
+            }
+            // If exact match not found, return first partial match - LIKE PYTHON VERSION
+            for (const name of sheetNames) {
+                if (name.toUpperCase().includes(wantedUpper)) {
+                    return name;
+                }
+            }
+            return null;
+        }
+
+        function processSheetComparison(axData, gliderData, axColumns, gliderColumns) {
+            console.log("Starting sheet comparison process...");
+            
+            // Create lookup maps for GLIDER data by 're' key - LIKE PYTHON VERSION
+            const gliderLookup = new Map();
+            for (const row of gliderData) {
+                // Clean key like Python version
+                const rawKey = row[gliderColumns.key];
+                if (rawKey !== undefined && rawKey !== null && rawKey !== '') {
+                    const key = cleanKey(rawKey);
+                    if (key) {
+                        gliderLookup.set(key, row);
+                    }
+                }
+            }
+            
+            // Create lookup maps for AX data by 're' key - LIKE PYTHON VERSION
+            const axLookup = new Map();
+            for (const row of axData) {
+                // Clean key like Python version
+                const rawKey = row[axColumns.key];
+                if (rawKey !== undefined && rawKey !== null && rawKey !== '') {
+                    const key = cleanKey(rawKey);
+                    if (key) {
+                        axLookup.set(key, row);
+                    }
+                }
+            }
+            
+            console.log(`AX lookup size: ${axLookup.size}, GLIDER lookup size: ${gliderLookup.size}`);
+            
+            // Process AX data with GLIDER comparisons - EXACT PYTHON LOGIC
+            const axOutput = [];
+            for (const axRow of axData) {
+                const rawKey = axRow[axColumns.key];
+                const key = rawKey !== undefined && rawKey !== null && rawKey !== '' ? cleanKey(rawKey) : '';
+                const gliderMatch = gliderLookup.get(key);
+                
+                // Copy all original AX data
+                const outputRow = { ...axRow };
+                
+                if (gliderMatch) {
+                    // Add GLIDER values - LIKE PYTHON VERSION
+                    outputRow['GLIDERTOTALTAX'] = gliderMatch[gliderColumns.tax];
+                    outputRow['GLIDERTOTALAMOUNT'] = gliderMatch[gliderColumns.amount];
+                    
+                    // Calculate differences (rounded to 2 decimal places) - LIKE PYTHON VERSION
+                    const axTax = toNumber(axRow[axColumns.tax]);
+                    const gliderTax = toNumber(gliderMatch[gliderColumns.tax]);
+                    const axAmount = toNumber(axRow[axColumns.amount]);
+                    const gliderAmount = toNumber(gliderMatch[gliderColumns.amount]);
+                    
+                    outputRow['DIFFERENCE_IN_TAX'] = roundToTwoDecimals(axTax - gliderTax);
+                    outputRow['DIFFERENCE_IN_AMOUNT'] = roundToTwoDecimals(axAmount - gliderAmount);
+                } else {
+                    // Mark as not found - LIKE PYTHON VERSION
+                    outputRow['GLIDERTOTALTAX'] = 'NOT FOUND';
+                    outputRow['GLIDERTOTALAMOUNT'] = 'NOT FOUND';
+                    outputRow['DIFFERENCE_IN_TAX'] = 'NOT FOUND';
+                    outputRow['DIFFERENCE_IN_AMOUNT'] = 'NOT FOUND';
+                }
+                
+                axOutput.push(outputRow);
+            }
+            
+            // Process GLIDER data with AX comparisons - EXACT PYTHON LOGIC
+            const gliderOutput = [];
+            for (const gliderRow of gliderData) {
+                const rawKey = gliderRow[gliderColumns.key];
+                const key = rawKey !== undefined && rawKey !== null && rawKey !== '' ? cleanKey(rawKey) : '';
+                const axMatch = axLookup.get(key);
+                
+                // Copy all original GLIDER data
+                const outputRow = { ...gliderRow };
+                
+                if (axMatch) {
+                    // Add AX values - LIKE PYTHON VERSION
+                    outputRow['AXSUMTAX'] = axMatch[axColumns.tax];
+                    outputRow['AXACXTOTALAMOUNT'] = axMatch[axColumns.amount];
+                    
+                    // Calculate differences (rounded to 2 decimal places) - LIKE PYTHON VERSION
+                    const axTax = toNumber(axMatch[axColumns.tax]);
+                    const gliderTax = toNumber(gliderRow[gliderColumns.tax]);
+                    const axAmount = toNumber(axMatch[axColumns.amount]);
+                    const gliderAmount = toNumber(gliderRow[gliderColumns.amount]);
+                    
+                    outputRow['DIFFERENCE_IN_TAX'] = roundToTwoDecimals(axTax - gliderTax);
+                    outputRow['DIFFERENCE_IN_AMOUNT'] = roundToTwoDecimals(axAmount - gliderAmount);
+                } else {
+                    // Mark as not found - LIKE PYTHON VERSION
+                    outputRow['AXSUMTAX'] = 'NOT FOUND';
+                    outputRow['AXACXTOTALAMOUNT'] = 'NOT FOUND';
+                    outputRow['DIFFERENCE_IN_TAX'] = 'NOT FOUND';
+                    outputRow['DIFFERENCE_IN_AMOUNT'] = 'NOT FOUND';
+                }
+                
+                gliderOutput.push(outputRow);
+            }
+            
+            return { axOutput, gliderOutput };
+        }
+
+        // Helper function like Python version
+        function cleanKey(val) {
+            if (val === undefined || val === null) return '';
+            // Convert to string and clean
+            let s = String(val).trim();
+            // Remove .0 from float-like strings (e.g., "123.0" -> "123") - LIKE PYTHON VERSION
+            if (s.endsWith('.0')) {
+                s = s.slice(0, -2);
+            }
+            return s;
+        }
+
+        // Helper function like Python version
+        function toNumber(val) {
+            if (val === undefined || val === null || val === '' || val === 'NOT FOUND') {
+                return 0;
+            }
+            try {
+                const s = String(val).replace(/,/g, '').trim();
+                const num = parseFloat(s);
+                return isNaN(num) ? 0 : num;
+            } catch {
+                return 0;
+            }
+        }
+
+        function roundToTwoDecimals(value) {
+            if (typeof value !== 'number' || isNaN(value)) return value;
+            return Math.round(value * 100) / 100;
+        }
+
+        function readFileAsArrayBuffer(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function downloadFile(data, filename, mimeType) {
+            const blob = new Blob([data], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            
+            // Clean up
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+        }
+
+        async function compareFiles() {
+            const axFile = document.getElementById('axFile').files[0];
+            const gliderFile = document.getElementById('gliderFile').files[0];
+            
+            if (!axFile || !gliderFile) {
+                showStatus('❌ Please select both AX and GLIDER files', 'error');
+                return;
+            }
+            
+            console.log("Starting comparison process...");
+            
+            // Reset and start
+            document.getElementById('results').classList.remove('active');
+            setButtonLoading(true);
+            
+            // Reset timings
+            processTimings = {
+                startTime: new Date(),
+                axUploadStart: null,
+                axUploadEnd: null,
+                gliderUploadStart: null,
+                gliderUploadEnd: null,
+                comparisonStart: new Date(),
+                comparisonEnd: null
+            };
+            updateTimingDisplay();
+            
+            try {
+                updateProgress(5, 'Loading AX file...');
+                showLoading('Processing AX file...', 'Reading data');
+                
+                updateProgress(20, 'Loading GLIDER file...');
+                showLoading('Processing GLIDER file...', 'Reading data');
+                
+                updateProgress(40, 'Building lookups...');
+                showLoading('Building lookups...', 'Creating indexes');
+                
+                updateProgress(60, 'Comparing data...');
+                showLoading('Comparing data...', 'Calculating differences');
+                
+                updateProgress(80, 'Generating output...');
+                showLoading('Generating output...', 'Creating Excel file');
+                
+                const outputArrayBuffer = await compareFilesClientSide(axFile, gliderFile);
+                
+                processTimings.comparisonEnd = new Date();
+                updateTimingDisplay();
+                
+                // Download the result
+                updateProgress(100, 'Complete! Download starting...');
+                showComplete('Complete!', 'Download started');
+                
+                downloadFile(outputArrayBuffer, 'Comparison_Results.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+                
+                setButtonLoading(false);
+                
+                // Show completion message
+                const totalTime = formatDuration(processTimings.startTime, processTimings.comparisonEnd);
+                const axFileRows = XLSX.read(await readFileAsArrayBuffer(axFile), { type: 'array' }).Sheets[XLSX.read(await readFileAsArrayBuffer(axFile), { type: 'array' }).SheetNames[0]]['!ref'] ? XLSX.utils.sheet_to_json(XLSX.read(await readFileAsArrayBuffer(axFile), { type: 'array' }).Sheets[XLSX.read(await readFileAsArrayBuffer(axFile), { type: 'array' }).SheetNames[0]]).length : 0;
+                const gliderFileRows = XLSX.read(await readFileAsArrayBuffer(gliderFile), { type: 'array' }).Sheets[XLSX.read(await readFileAsArrayBuffer(gliderFile), { type: 'array' }).SheetNames[0]]['!ref'] ? XLSX.utils.sheet_to_json(XLSX.read(await readFileAsArrayBuffer(gliderFile), { type: 'array' }).Sheets[XLSX.read(await readFileAsArrayBuffer(gliderFile), { type: 'array' }).SheetNames[0]]).length : 0;
+                
+                showStatus(`✅ Complete! AX: ${axFileRows} rows, GLIDER: ${gliderFileRows} rows, Time: ${totalTime}`, 'success');
+                
+                // Hide loading after 3 seconds
+                setTimeout(() => {
+                    hideLoading();
+                }, 3000);
+                
+            } catch (error) {
+                hideLoading();
+                setButtonLoading(false);
+                showStatus(`❌ Error: ${error.message}`, 'error');
+                console.error("Full error:", error);
+                console.error("Stack trace:", error.stack);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show ready status
+            showStatus('✅ Ready to process files locally', 'success');
+        });
+    </script>
+</body>
+</html>
